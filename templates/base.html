@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Monitoreo Humedad{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+    <h1>{% block page_title %}Monitoreo de Humedad{% endblock %}</h1>
+    <nav>
+        <a href="{% url 'monitoreo:dashboard' %}"
+           class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            Dashboard
+        </a>
+        <a href="{% url 'monitoreo:sensor_list' %}"
+           class="{% if request.resolver_match.url_name == 'sensor_list' %}active{% endif %}">
+            Sensores
+        </a>
+        <a href="{% url 'monitoreo:zona_list' %}"
+           class="{% if request.resolver_match.url_name == 'zona_list' %}active{% endif %}">
+            Zonas
+        </a>
+        <a href="{% url 'usuarios:login' %}">Login</a>
+    </nav>
+</header>
+
+<main class="container">
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</main>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

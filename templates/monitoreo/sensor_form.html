@@ -1,0 +1,50 @@
+{# templates/monitoreo/sensor_form.html #}
+{% extends 'base.html' %}
+{% block title %}{% if sensor %}Editar{% else %}Nuevo{% endif %} sensor{% endblock %}
+{% block page_title %}{% if sensor %}Editar{% else %}Nuevo{% endif %} sensor{% endblock %}
+
+{% block content %}
+<div class="panel panel-form">
+    <h2>Datos del sensor</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-control">
+                <label>Tipo de sensor</label>
+                <input type="text" name="tipo_sensor"
+                       value="{{ sensor.tipo_sensor|default_if_none:'' }}">
+            </div>
+
+            <div class="form-control">
+                <label>Modelo</label>
+                <input type="text" name="modelo"
+                       value="{{ sensor.modelo|default_if_none:'' }}">
+            </div>
+
+            <div class="form-control">
+                <label>Zona</label>
+                <select name="zona">
+                    {% for z in zonas %}
+                    <option value="{{ z.id }}"
+                        {% if sensor and sensor.zona.id == z.id %}selected{% endif %}>
+                        {{ z.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-control">
+                <label>Estado</label>
+                <input type="checkbox" name="estado"
+                       {% if not sensor or sensor.estado %}checked{% endif %}>
+                Activo
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">Guardar</button>
+            <a href="{% url 'monitoreo:sensor_list' %}" class="btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

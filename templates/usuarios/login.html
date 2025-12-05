@@ -1,0 +1,37 @@
+{# templates/usuarios/login.html #}
+{% extends 'base.html' %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block page_title %}Iniciar sesión{% endblock %}
+
+{% block content %}
+<div class="panel panel-form" style="max-width: 420px; margin: 2rem auto;">
+    <h2 style="margin-bottom: 1rem;">Acceso al sistema</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-control" style="grid-column: 1 / -1;">
+                <label for="id_usuario">Usuario</label>
+                <input type="text" name="usuario" id="id_usuario" required>
+            </div>
+
+            <div class="form-control" style="grid-column: 1 / -1;">
+                <label for="id_contraseña">Contraseña</label>
+                <input type="password" name="contraseña" id="id_contraseña" required>
+            </div>
+        </div>
+
+        <div class="form-actions" style="justify-content: flex-end;">
+            <button type="submit" class="btn-primary">Entrar</button>
+        </div>
+    </form>
+
+    {% if messages %}
+        <div class="messages" style="margin-top: 1rem;">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

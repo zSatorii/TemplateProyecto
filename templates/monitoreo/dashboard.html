@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Monitoreo{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="cards-grid">
+    <article class="card">
+        <h2>Promedio Humedad</h2>
+        <p class="big-value">{{ promedio_humedad|floatformat:1 }}%</p>
+        <p class="card-detail">Últimas 24 horas</p>
+    </article>
+
+    <article class="card">
+        <h2>Promedio Temperatura</h2>
+        <p class="big-value">{{ promedio_temperatura|floatformat:1 }}°C</p>
+        <p class="card-detail">Últimas 24 horas</p>
+    </article>
+
+    <article class="card">
+        <h2>Sensores Activos</h2>
+        <p class="big-value">{{ sensores_activos }}/{{ total_sensores }}</p>
+        <p class="card-detail">En todas las zonas</p>
+    </article>
+
+    <article class="card {% if alertas > 0 %}alerta-card{% endif %}">
+        <h2>Alertas Activas</h2>
+        <p class="big-value {% if alertas > 0 %}alerta{% endif %}">{{ alertas }}</p>
+        <p class="card-detail">Humedad fuera de rango</p>
+    </article>
+</section>
+
+<section class="panel">
+    <header class="panel-header">
+        <h2>Últimas Lecturas</h2>
+        <form method="get" class="filtros">
+            <select name="zona">
+                <option value="">Todas las zonas</option>
+                {% for zona in zonas %}
+                <option value="{{ zona.id }}" {% if request.GET.zona == zona.id|stringformat:"s" %}selected{% endif %}>
+                    {{ zona.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+            <button type="submit">Filtrar</button>
+        </form>
+    </header>
+
+    <div class="tabla-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Zona</th>
+                    <th>Sensor</th>
+                    <th>Humedad</th>
+                    <th>Temperatura</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lectura in lecturas %}
+                <tr class="{% if lectura.valor_humedad > 80 or lectura.valor_humedad < 20 %}alerta-row{% endif %}">
+                    <td>{{ lectura.fecha_hora|date:"d/m H:i" }}</td>
+                    <td>{{ lectura.sensor.zona.nombre }}</td>
+                    <td>{{ lectura.sensor.tipo_sensor }}</td>
+                    <td>{{ lectura.valor_humedad|floatformat:1 }}%</td>
+                    <td>{{ lectura.valor_temperatura|floatformat:1 }}°C</td>
+                    <td>
+                        <span class="badge {% if lectura.valor_humedad > 80 or lectura.valor_humedad < 20 %}off{% else %}ok{% endif %}">
+                            {% if lectura.valor_humedad > 80 or lectura.valor_humedad < 20 %}ALERTA{% else %}Normal{% endif %}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="empty">No hay lecturas recientes</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
